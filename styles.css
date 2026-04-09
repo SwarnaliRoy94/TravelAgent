@@ -1,0 +1,272 @@
+:root {
+  --bg: #f4f7e8;
+  --ink: #12221d;
+  --card: #fffef8;
+  --accent: #0f7c6d;
+  --accent-2: #ff8f3d;
+  --danger: #c03030;
+  --muted: #4f635c;
+  --ring: #17332d;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Manrope", sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 10% 20%, #ffe8bd 0, transparent 30%),
+    radial-gradient(circle at 90% 10%, #9de6db 0, transparent 25%),
+    linear-gradient(140deg, #f4f7e8 20%, #ddf1ea 70%, #fdf0dc 100%);
+}
+
+.app-shell {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 28px 16px 38px;
+  position: relative;
+}
+
+.screen {
+  background: var(--card);
+  border: 2px solid #d7e3ce;
+  border-radius: 24px;
+  padding: 28px;
+  box-shadow: 0 14px 34px rgba(16, 40, 31, 0.1);
+}
+
+label {
+  display: block;
+  margin-bottom: 14px;
+  font-weight: 700;
+}
+
+input {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #c3d8cb;
+  font-size: 0.98rem;
+  font-family: inherit;
+  color: #1d2a25;
+  background: #fff;
+}
+
+input:focus {
+  outline: 2px solid var(--ring);
+  border-color: transparent;
+}
+
+.form-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.welcome-screen {
+  text-align: center;
+  padding: 60px 28px;
+}
+
+.logo-wrap h1 {
+  margin: 10px 0 8px;
+  font-family: "Baloo 2", cursive;
+  font-size: clamp(2.4rem, 5vw, 4rem);
+  line-height: 1;
+}
+
+.logo-wrap p {
+  margin: 0 auto 18px;
+  max-width: 500px;
+  color: #45645d;
+  font-size: 1.1rem;
+}
+
+.logo-mark {
+  width: 96px;
+  height: 96px;
+  border-radius: 24px;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+  font-size: 2.2rem;
+  background: linear-gradient(145deg, #0c9a85, #22bd87, #ffd06b);
+  transform: rotate(-8deg);
+  box-shadow: 0 12px 20px rgba(3, 80, 68, 0.22);
+}
+
+.cta-btn,
+.ghost-btn,
+.mini-cta {
+  border: 0;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+.cta-btn {
+  background: linear-gradient(135deg, var(--accent), #22a78e);
+  color: #fff;
+  padding: 12px 20px;
+  font-size: 1rem;
+}
+
+.cta-btn:hover {
+  filter: brightness(1.05);
+}
+
+.ghost-btn {
+  background: #fff;
+  border: 1px solid #c7d5ca;
+  color: #2c473f;
+  padding: 11px 16px;
+}
+
+.ghost-btn:hover {
+  background: #f4fbf6;
+}
+
+.form-screen h2,
+.results-screen h2 {
+  font-family: "Baloo 2", cursive;
+  margin: 0 0 10px;
+  font-size: 2rem;
+}
+
+.date-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.trip-length {
+  margin: 2px 0 14px;
+  color: #40635a;
+  font-weight: 700;
+}
+
+.conversion-line {
+  margin: 2px 0 8px;
+  color: #32584f;
+  font-weight: 600;
+}
+
+.error-text {
+  margin: 0 0 12px;
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.results-header p,
+.subtle-note {
+  margin: 0 0 14px;
+  color: #44635d;
+}
+
+.results-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.result-card {
+  border: 1px solid #cde0d4;
+  border-radius: 16px;
+  padding: 16px;
+  background: linear-gradient(165deg, #fffffd 10%, #f5fdf7 90%);
+}
+
+.result-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.result-top h3 {
+  margin: 0;
+  font-size: 1.24rem;
+}
+
+.budget-pill {
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.budget-pill.in {
+  background: #e1f8ed;
+  color: #12623a;
+}
+
+.budget-pill.out {
+  background: #fee7e7;
+  color: #a33131;
+}
+
+.weather-chip {
+  margin: 10px 0 12px;
+  padding: 10px;
+  border-radius: 12px;
+  background: #eaf6ff;
+  border: 1px solid #c6deee;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.card-grid h4 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  color: #1a3f37;
+}
+
+.card-grid p {
+  margin: 3px 0;
+  color: #22463f;
+}
+
+.mini-cta {
+  margin-top: 8px;
+  padding: 9px 14px;
+  background: var(--accent-2);
+  color: #321700;
+}
+
+.total {
+  margin: 12px 0 2px;
+  font-weight: 800;
+  color: #17352e;
+}
+
+@media (max-width: 800px) {
+  .screen {
+    padding: 18px;
+    border-radius: 18px;
+  }
+
+  .date-grid,
+  .card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .result-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
