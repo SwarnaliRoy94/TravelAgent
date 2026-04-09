@@ -41,15 +41,14 @@ module.exports = async function handler(req, res) {
     if (!originPlace?.iataCode || !destinationPlace?.iataCode) {
       return res.status(400).json({
         error: "Could not resolve origin or destination to a Duffel place",
-        detail: {
-          from: form.from,
-          to: form.to,
-        },
+        detail: `from=${String(form.from || "").trim()} to=${String(form.to || "").trim()}`,
       });
     }
 
     let flights = [];
     let hotels = [];
+    let flightsError = "";
+    let hotelsError = "";
 
     try {
       flights = await fetchDuffelFlights({
@@ -64,6 +63,7 @@ module.exports = async function handler(req, res) {
       });
     } catch (error) {
       flights = [];
+      flightsError = error?.message || "Unknown flights error";
     }
 
     try {
@@ -78,6 +78,7 @@ module.exports = async function handler(req, res) {
       });
     } catch (error) {
       hotels = [];
+      hotelsError = error?.message || "Unknown stays error";
     }
 
     const options = buildLiveOptions({
@@ -90,15 +91,39 @@ module.exports = async function handler(req, res) {
     });
 
     if (!options.length) {
+      const diagnostics = [];
+      diagnostics.push(`flights=${flights.length}`);
+      diagnostics.push(`stays=${hotels.length}`);
+      if (flightsError) {
+        diagnostics.push(`flights_error=${sanitizeDetail(flightsError)}`);
+      }
+      if (hotelsError) {
+        diagnostics.push(`stays_error=${sanitizeDetail(hotelsError)}`);
+      }
+      if (String(duffelToken).startsWith("duffel_test_")) {
+        diagnostics.push("token_mode=test");
+        diagnostics.push(
+          "hint=Test mode has limited/unstable supplier inventory. For broader results use live mode and ensure Stays access is enabled."
+        );
+      }
+
       return res.status(502).json({
         error: "No live travel options found",
-        detail: "Duffel returned no matching flight/stay offers for this search.",
+        detail: diagnostics.join(" | "),
       });
+    }
+
+    const warnings = [];
+    if (!hotels.length) {
+      warnings.push(
+        "Live hotel pricing is unavailable for this account. Request Duffel Stays access or connect another hotel provider."
+      );
     }
 
     return res.status(200).json({
       source: "duffel-live",
       options,
+      warnings,
     });
   } catch (error) {
     return res.status(502).json({
@@ -122,7 +147,7 @@ async function resolveDuffelPlace({ baseUrl, version, token, query }) {
     }
   }
 
-  return null;
+  return getStaticPlaceMatch(query);
 }
 
 function buildQueryCandidates(rawQuery) {
@@ -210,6 +235,35 @@ function pickDuffelPlace(places, query) {
     latitude: best.latitude,
     longitude: best.longitude,
   };
+}
+
+function getStaticPlaceMatch(rawQuery) {
+  const normalized = normalizeForAlias(rawQuery);
+  if (!normalized) {
+    return null;
+  }
+
+  const parts = normalized.split(/\s+/).filter(Boolean);
+  const keysToTry = [normalized];
+  if (parts.length > 1) {
+    keysToTry.push(parts[parts.length - 1]);
+    keysToTry.push(parts[0]);
+  }
+
+  for (const key of keysToTry) {
+    const match = STATIC_PLACE_ALIASES[key];
+    if (match) {
+      return { ...match };
+    }
+  }
+
+  for (const [alias, match] of Object.entries(STATIC_PLACE_ALIASES)) {
+    if (normalized.includes(alias)) {
+      return { ...match };
+    }
+  }
+
+  return null;
 }
 
 async function fetchDuffelFlights({
@@ -371,6 +425,7 @@ async function fetchDuffelStays({
         nightlyRateUsd: Math.round(nightlyUsd),
         totalEstimateUsd: Math.round(totalUsd),
         bookingUrl,
+        isBookable: true,
       };
     })
     .filter(Boolean)
@@ -380,11 +435,11 @@ async function fetchDuffelStays({
 function buildLiveOptions(params) {
   const flights = params.flights || [];
   const hotels = params.hotels || [];
-  if (!flights.length || !hotels.length) {
+  if (!flights.length) {
     return [];
   }
 
-  const maxOptions = Math.min(4, Math.max(flights.length, hotels.length));
+  const maxOptions = Math.min(4, flights.length);
 
   if (!maxOptions) {
     return [];
@@ -396,7 +451,16 @@ function buildLiveOptions(params) {
   const options = [];
   for (let i = 0; i < maxOptions; i += 1) {
     const flight = flights[i % flights.length];
-    const hotel = hotels[i % hotels.length];
+    const hotel = hotels.length
+      ? hotels[i % hotels.length]
+      : {
+          name: "Live hotel pricing unavailable",
+          stars: 0,
+          nightlyRateUsd: 0,
+          totalEstimateUsd: 0,
+          bookingUrl: "",
+          isBookable: false,
+        };
 
     const totalCost = Math.round(hotel.totalEstimateUsd + flight.priceUsd * params.travellers);
 
@@ -483,6 +547,16 @@ function normalizeText(value) {
     .replace(/[^a-z0-9]/g, "");
 }
 
+function normalizeForAlias(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[.,]/g, " ")
+    .replace(/[\/|-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function countryNameFromCode(code) {
   const normalized = String(code || "").toUpperCase();
   if (!normalized) {
@@ -518,3 +592,189 @@ function daysBetween(startDate, endDate) {
   const diffDays = Math.ceil(diffMs / dayMs);
   return diffDays > 0 ? diffDays : 1;
 }
+
+function sanitizeDetail(detail) {
+  return String(detail || "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 220);
+}
+
+const STATIC_PLACE_ALIASES = {
+  bangladesh: {
+    iataCode: "DAC",
+    cityName: "Dhaka",
+    countryCode: "BD",
+    countryName: "Bangladesh",
+    latitude: 23.8103,
+    longitude: 90.4125,
+  },
+  dhaka: {
+    iataCode: "DAC",
+    cityName: "Dhaka",
+    countryCode: "BD",
+    countryName: "Bangladesh",
+    latitude: 23.8103,
+    longitude: 90.4125,
+  },
+  japan: {
+    iataCode: "HND",
+    cityName: "Tokyo",
+    countryCode: "JP",
+    countryName: "Japan",
+    latitude: 35.6762,
+    longitude: 139.6503,
+  },
+  tokyo: {
+    iataCode: "HND",
+    cityName: "Tokyo",
+    countryCode: "JP",
+    countryName: "Japan",
+    latitude: 35.6762,
+    longitude: 139.6503,
+  },
+  hokkaido: {
+    iataCode: "CTS",
+    cityName: "Sapporo",
+    countryCode: "JP",
+    countryName: "Japan",
+    latitude: 43.0618,
+    longitude: 141.3545,
+  },
+  usa: {
+    iataCode: "JFK",
+    cityName: "New York",
+    countryCode: "US",
+    countryName: "United States",
+    latitude: 40.7128,
+    longitude: -74.006,
+  },
+  us: {
+    iataCode: "JFK",
+    cityName: "New York",
+    countryCode: "US",
+    countryName: "United States",
+    latitude: 40.7128,
+    longitude: -74.006,
+  },
+  "united states": {
+    iataCode: "JFK",
+    cityName: "New York",
+    countryCode: "US",
+    countryName: "United States",
+    latitude: 40.7128,
+    longitude: -74.006,
+  },
+  america: {
+    iataCode: "JFK",
+    cityName: "New York",
+    countryCode: "US",
+    countryName: "United States",
+    latitude: 40.7128,
+    longitude: -74.006,
+  },
+  "new york": {
+    iataCode: "JFK",
+    cityName: "New York",
+    countryCode: "US",
+    countryName: "United States",
+    latitude: 40.7128,
+    longitude: -74.006,
+  },
+  california: {
+    iataCode: "LAX",
+    cityName: "Los Angeles",
+    countryCode: "US",
+    countryName: "United States",
+    latitude: 34.0522,
+    longitude: -118.2437,
+  },
+  "los angeles": {
+    iataCode: "LAX",
+    cityName: "Los Angeles",
+    countryCode: "US",
+    countryName: "United States",
+    latitude: 34.0522,
+    longitude: -118.2437,
+  },
+  la: {
+    iataCode: "LAX",
+    cityName: "Los Angeles",
+    countryCode: "US",
+    countryName: "United States",
+    latitude: 34.0522,
+    longitude: -118.2437,
+  },
+  "san francisco": {
+    iataCode: "SFO",
+    cityName: "San Francisco",
+    countryCode: "US",
+    countryName: "United States",
+    latitude: 37.7749,
+    longitude: -122.4194,
+  },
+  sfo: {
+    iataCode: "SFO",
+    cityName: "San Francisco",
+    countryCode: "US",
+    countryName: "United States",
+    latitude: 37.7749,
+    longitude: -122.4194,
+  },
+  india: {
+    iataCode: "DEL",
+    cityName: "Delhi",
+    countryCode: "IN",
+    countryName: "India",
+    latitude: 28.6139,
+    longitude: 77.209,
+  },
+  delhi: {
+    iataCode: "DEL",
+    cityName: "Delhi",
+    countryCode: "IN",
+    countryName: "India",
+    latitude: 28.6139,
+    longitude: 77.209,
+  },
+  canada: {
+    iataCode: "YYZ",
+    cityName: "Toronto",
+    countryCode: "CA",
+    countryName: "Canada",
+    latitude: 43.6532,
+    longitude: -79.3832,
+  },
+  toronto: {
+    iataCode: "YYZ",
+    cityName: "Toronto",
+    countryCode: "CA",
+    countryName: "Canada",
+    latitude: 43.6532,
+    longitude: -79.3832,
+  },
+  uk: {
+    iataCode: "LHR",
+    cityName: "London",
+    countryCode: "GB",
+    countryName: "United Kingdom",
+    latitude: 51.5072,
+    longitude: -0.1276,
+  },
+  "united kingdom": {
+    iataCode: "LHR",
+    cityName: "London",
+    countryCode: "GB",
+    countryName: "United Kingdom",
+    latitude: 51.5072,
+    longitude: -0.1276,
+  },
+  london: {
+    iataCode: "LHR",
+    cityName: "London",
+    countryCode: "GB",
+    countryName: "United Kingdom",
+    latitude: 51.5072,
+    longitude: -0.1276,
+  },
+};

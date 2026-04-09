@@ -386,12 +386,18 @@ function ResultsScreen({ form, results, onStartOver, onEdit, planningBudgetUsd }
               <div>
                 <h4>Hotel</h4>
                 <p>{option.hotel.name}</p>
-                <p>{option.hotel.stars}★</p>
+                <p>{option.hotel.stars > 0 ? `${option.hotel.stars}★` : "N/A"}</p>
                 <p>{formatCurrency(option.hotel.nightlyRateUsd, "USD")} per night</p>
                 <p>{formatCurrency(option.hotel.totalEstimateUsd, "USD")} total stay</p>
-                <a className="mini-cta" href={option.hotel.bookingUrl} target="_blank" rel="noreferrer noopener">
-                  book
-                </a>
+                {option.hotel.isBookable ? (
+                  <a className="mini-cta" href={option.hotel.bookingUrl} target="_blank" rel="noreferrer noopener">
+                    book
+                  </a>
+                ) : (
+                  <button className="mini-cta disabled" type="button" disabled title="Live hotel booking unavailable">
+                    book
+                  </button>
+                )}
               </div>
             </div>
 
@@ -545,10 +551,14 @@ function sanitizeTripOptions(options, form) {
       },
       hotel: {
         name: item.hotel?.name || `${destinationLabel} Central Stay`,
-        stars: clamp(safeNumber(item.hotel?.stars, 4), 2, 5),
+        stars: clamp(safeNumber(item.hotel?.stars, 4), 0, 5),
         nightlyRateUsd: Math.round(hotelNightly),
         totalEstimateUsd: Math.round(hotelTotal),
         bookingUrl: normalizeUrl(item.hotel?.bookingUrl) || fallbackHotelUrl,
+        isBookable:
+          typeof item.hotel?.isBookable === "boolean"
+            ? item.hotel.isBookable
+            : Math.round(hotelTotal) > 0 && !String(item.hotel?.name || "").toLowerCase().includes("unavailable"),
       },
       totalCost,
     };
@@ -771,7 +781,13 @@ async function fetchJson(url, init) {
 
   if (!response.ok) {
     const serverError = data?.error || "";
-    const serverDetail = data?.detail || "";
+    const rawDetail = data?.detail;
+    const serverDetail =
+      typeof rawDetail === "string"
+        ? rawDetail
+        : rawDetail && typeof rawDetail === "object"
+          ? JSON.stringify(rawDetail)
+          : "";
     const message = [serverError, serverDetail].filter(Boolean).join(" - ");
     throw new Error(message || `HTTP ${response.status} for ${url}`);
   }
