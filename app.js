@@ -1,12 +1,12 @@
 const { useEffect, useMemo, useState } = React;
 
 const INITIAL_FORM = {
-  travellers: 2,
+  travellers: 0,
   from: "",
   to: "",
   startDate: "",
   endDate: "",
-  budget: 2000,
+  budget: 0,
 };
 
 const DEFAULT_CURRENCY = {
@@ -267,6 +267,11 @@ function App() {
       return;
     }
 
+    if (!Number.isFinite(form.travellers) || form.travellers <= 0) {
+      setError("Please enter a valid number of travellers.");
+      return;
+    }
+
     if (!Number.isFinite(form.budget) || form.budget <= 0) {
       setError("Please enter a valid budget amount.");
       return;
@@ -397,7 +402,7 @@ function FormScreen({
             Number of travellers
             <input
               className="no-spinner"
-              min="1"
+              min="0"
               max="12"
               type="number"
               name="travellers"
@@ -414,7 +419,7 @@ function FormScreen({
               name="from"
               value={form.from}
               onChange={onChange}
-              placeholder="Dhaka, Bangladesh"
+              placeholder="Enter your current country/city"
               required
             />
           </label>
@@ -426,7 +431,7 @@ function FormScreen({
               name="to"
               value={form.to}
               onChange={onChange}
-              placeholder="Japan/Hokkaido"
+              placeholder="Enter your destination"
               required
             />
           </label>
@@ -458,7 +463,7 @@ function FormScreen({
           <label>
             Budget ({currencyContext.from.currencyCode})
             <input
-              min="100"
+              min="0"
               step="50"
               type="number"
               name="budget"
