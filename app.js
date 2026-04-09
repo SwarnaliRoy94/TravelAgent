@@ -16,29 +16,93 @@ const DEFAULT_CURRENCY = {
 };
 
 const COUNTRY_CURRENCY_MAP = {
-  bangladesh: { countryName: "Bangladesh", currencyCode: "BDT", currencySymbol: "Tk" },
+  bangladesh: {
+    countryName: "Bangladesh",
+    currencyCode: "BDT",
+    currencySymbol: "Tk",
+  },
   japan: { countryName: "Japan", currencyCode: "JPY", currencySymbol: "JPY" },
-  usa: { countryName: "United States", currencyCode: "USD", currencySymbol: "$" },
-  us: { countryName: "United States", currencyCode: "USD", currencySymbol: "$" },
-  "united states": { countryName: "United States", currencyCode: "USD", currencySymbol: "$" },
-  america: { countryName: "United States", currencyCode: "USD", currencySymbol: "$" },
+  usa: {
+    countryName: "United States",
+    currencyCode: "USD",
+    currencySymbol: "$",
+  },
+  us: {
+    countryName: "United States",
+    currencyCode: "USD",
+    currencySymbol: "$",
+  },
+  "united states": {
+    countryName: "United States",
+    currencyCode: "USD",
+    currencySymbol: "$",
+  },
+  america: {
+    countryName: "United States",
+    currencyCode: "USD",
+    currencySymbol: "$",
+  },
   india: { countryName: "India", currencyCode: "INR", currencySymbol: "Rs" },
   canada: { countryName: "Canada", currencyCode: "CAD", currencySymbol: "C$" },
-  australia: { countryName: "Australia", currencyCode: "AUD", currencySymbol: "A$" },
-  singapore: { countryName: "Singapore", currencyCode: "SGD", currencySymbol: "S$" },
-  "united kingdom": { countryName: "United Kingdom", currencyCode: "GBP", currencySymbol: "GBP" },
-  uk: { countryName: "United Kingdom", currencyCode: "GBP", currencySymbol: "GBP" },
-  england: { countryName: "United Kingdom", currencyCode: "GBP", currencySymbol: "GBP" },
-  germany: { countryName: "Germany", currencyCode: "EUR", currencySymbol: "EUR" },
+  australia: {
+    countryName: "Australia",
+    currencyCode: "AUD",
+    currencySymbol: "A$",
+  },
+  singapore: {
+    countryName: "Singapore",
+    currencyCode: "SGD",
+    currencySymbol: "S$",
+  },
+  "united kingdom": {
+    countryName: "United Kingdom",
+    currencyCode: "GBP",
+    currencySymbol: "GBP",
+  },
+  uk: {
+    countryName: "United Kingdom",
+    currencyCode: "GBP",
+    currencySymbol: "GBP",
+  },
+  england: {
+    countryName: "United Kingdom",
+    currencyCode: "GBP",
+    currencySymbol: "GBP",
+  },
+  germany: {
+    countryName: "Germany",
+    currencyCode: "EUR",
+    currencySymbol: "EUR",
+  },
   france: { countryName: "France", currencyCode: "EUR", currencySymbol: "EUR" },
   italy: { countryName: "Italy", currencyCode: "EUR", currencySymbol: "EUR" },
   spain: { countryName: "Spain", currencyCode: "EUR", currencySymbol: "EUR" },
-  portugal: { countryName: "Portugal", currencyCode: "EUR", currencySymbol: "EUR" },
-  "united arab emirates": { countryName: "United Arab Emirates", currencyCode: "AED", currencySymbol: "AED" },
-  uae: { countryName: "United Arab Emirates", currencyCode: "AED", currencySymbol: "AED" },
+  portugal: {
+    countryName: "Portugal",
+    currencyCode: "EUR",
+    currencySymbol: "EUR",
+  },
+  "united arab emirates": {
+    countryName: "United Arab Emirates",
+    currencyCode: "AED",
+    currencySymbol: "AED",
+  },
+  uae: {
+    countryName: "United Arab Emirates",
+    currencyCode: "AED",
+    currencySymbol: "AED",
+  },
   qatar: { countryName: "Qatar", currencyCode: "QAR", currencySymbol: "QAR" },
-  "saudi arabia": { countryName: "Saudi Arabia", currencyCode: "SAR", currencySymbol: "SAR" },
-  thailand: { countryName: "Thailand", currencyCode: "THB", currencySymbol: "THB" },
+  "saudi arabia": {
+    countryName: "Saudi Arabia",
+    currencyCode: "SAR",
+    currencySymbol: "SAR",
+  },
+  thailand: {
+    countryName: "Thailand",
+    currencyCode: "THB",
+    currencySymbol: "THB",
+  },
   mexico: { countryName: "Mexico", currencyCode: "MXN", currencySymbol: "MXN" },
   brazil: { countryName: "Brazil", currencyCode: "BRL", currencySymbol: "BRL" },
 };
@@ -87,8 +151,14 @@ function App() {
     errorMessage: "",
   });
 
-  const tripDuration = useMemo(() => getTripDuration(form.startDate, form.endDate), [form.startDate, form.endDate]);
-  const currencyContext = useMemo(() => getCurrencyContext(form.from, form.to), [form.from, form.to]);
+  const tripDuration = useMemo(
+    () => getTripDuration(form.startDate, form.endDate),
+    [form.startDate, form.endDate]
+  );
+  const currencyContext = useMemo(
+    () => getCurrencyContext(form.from, form.to),
+    [form.from, form.to]
+  );
 
   useEffect(() => {
     let isCancelled = false;
@@ -156,7 +226,8 @@ function App() {
           toCode,
           convertedAmount: 0,
           rate: 0,
-          errorMessage: "Live FX conversion unavailable. Check internet or try again.",
+          errorMessage:
+            "Live FX conversion unavailable. Check internet or try again.",
         });
       }
     }
@@ -166,13 +237,18 @@ function App() {
     return () => {
       isCancelled = true;
     };
-  }, [form.budget, currencyContext.from.currencyCode, currencyContext.to.currencyCode]);
+  }, [
+    form.budget,
+    currencyContext.from.currencyCode,
+    currencyContext.to.currencyCode,
+  ]);
 
   const handleFormChange = (event) => {
     const { name, value } = event.target;
     setForm((prev) => ({
       ...prev,
-      [name]: name === "travellers" || name === "budget" ? Number(value) : value,
+      [name]:
+        name === "travellers" || name === "budget" ? Number(value) : value,
     }));
   };
 
@@ -204,10 +280,17 @@ function App() {
     let budgetUsd = Number(form.budget);
     if (currencyContext.from.currencyCode !== "USD") {
       try {
-        const converted = await convertCurrency(form.budget, currencyContext.from.currencyCode, "USD");
+        const converted = await convertCurrency(
+          form.budget,
+          currencyContext.from.currencyCode,
+          "USD"
+        );
         budgetUsd = converted.convertedAmount;
       } catch (conversionError) {
-        console.warn("Falling back to entered budget as USD due to conversion error:", conversionError);
+        console.warn(
+          "Falling back to entered budget as USD due to conversion error:",
+          conversionError
+        );
       }
     }
 
@@ -223,7 +306,9 @@ function App() {
       const aiOptions = await getTripOptions(planningForm);
       const weatherEnrichedOptions = await Promise.all(
         aiOptions.map(async (option) => {
-          const weather = await getWeatherForCity(option.weatherQuery || option.city);
+          const weather = await getWeatherForCity(
+            option.weatherQuery || option.city
+          );
           return { ...option, weather };
         })
       );
@@ -231,7 +316,10 @@ function App() {
       setForm(planningForm);
       setStep("results");
     } catch (planningError) {
-      setError(planningError.message || "Something went wrong while planning your trip.");
+      setError(
+        planningError.message ||
+          "Something went wrong while planning your trip."
+      );
     } finally {
       setIsLoading(false);
     }
@@ -239,7 +327,9 @@ function App() {
 
   return (
     <div className="app-shell">
-      {step === "welcome" ? <WelcomeScreen onBegin={() => setStep("form")} /> : null}
+      {step === "welcome" ? (
+        <WelcomeScreen onBegin={() => setStep("form")} />
+      ) : null}
 
       {step === "form" ? (
         <FormScreen
@@ -274,60 +364,132 @@ function WelcomeScreen({ onBegin }) {
       <div className="logo-wrap">
         <div className="logo-mark">✈️</div>
         <h1>TripTailor</h1>
-        <p>Your cute AI travel sidekick for fast trip planning.</p>
+        <p>Your AI travel sidekick for fast trip planning.</p>
       </div>
       <button className="cta-btn" onClick={onBegin}>
         Let&apos;s Begin
       </button>
-      <p className="subtle-note">Three taps: enter details, plan options, then book.</p>
+      <p className="subtle-note">
+        Enter details, plan your options, and book a flight to your next
+        destination
+      </p>
     </section>
   );
 }
 
-function FormScreen({ form, tripDuration, error, isLoading, currencyContext, budgetConversion, onChange, onSubmit, onBack }) {
+function FormScreen({
+  form,
+  tripDuration,
+  error,
+  isLoading,
+  currencyContext,
+  budgetConversion,
+  onChange,
+  onSubmit,
+  onBack,
+}) {
   return (
     <section className="screen form-screen">
       <h2>Tell us about your trip</h2>
       <form onSubmit={onSubmit}>
-        <label>
-          Number of travellers
-          <input min="1" max="12" type="number" name="travellers" value={form.travellers} onChange={onChange} required />
-        </label>
-
-        <label>
-          Flying from
-          <input type="text" name="from" value={form.from} onChange={onChange} placeholder="Dhaka, Bangladesh" required />
-        </label>
-
-        <label>
-          Flying to
-          <input type="text" name="to" value={form.to} onChange={onChange} placeholder="Japan/Hokkaido" required />
-        </label>
-
-        <div className="date-grid">
+        <fieldset disabled={isLoading} className="form-fields">
           <label>
-            Travel starting date
-            <input type="date" name="startDate" value={form.startDate} onChange={onChange} required />
+            Number of travellers
+            <input
+              className="no-spinner"
+              min="1"
+              max="12"
+              type="number"
+              name="travellers"
+              value={form.travellers}
+              onChange={onChange}
+              required
+            />
           </label>
 
           <label>
-            Travel ending date
-            <input type="date" name="endDate" value={form.endDate} onChange={onChange} required />
+            Flying from
+            <input
+              type="text"
+              name="from"
+              value={form.from}
+              onChange={onChange}
+              placeholder="Dhaka, Bangladesh"
+              required
+            />
           </label>
-        </div>
 
-        <label>
-          Budget ({currencyContext.from.currencyCode})
-          <input min="100" step="50" type="number" name="budget" value={form.budget} onChange={onChange} required />
-        </label>
+          <label>
+            Flying to
+            <input
+              type="text"
+              name="to"
+              value={form.to}
+              onChange={onChange}
+              placeholder="Japan/Hokkaido"
+              required
+            />
+          </label>
 
-        <p className="conversion-line">{renderBudgetConversionText(form.budget, currencyContext, budgetConversion)}</p>
-        <p className="trip-length">Trip length: {tripDuration > 0 ? `${tripDuration} days` : "Select valid dates"}</p>
+          <div className="date-grid">
+            <label>
+              Travel starting date
+              <input
+                type="date"
+                name="startDate"
+                value={form.startDate}
+                onChange={onChange}
+                required
+              />
+            </label>
+
+            <label>
+              Travel ending date
+              <input
+                type="date"
+                name="endDate"
+                value={form.endDate}
+                onChange={onChange}
+                required
+              />
+            </label>
+          </div>
+
+          <label>
+            Budget ({currencyContext.from.currencyCode})
+            <input
+              min="100"
+              step="50"
+              type="number"
+              name="budget"
+              value={form.budget}
+              onChange={onChange}
+              required
+            />
+          </label>
+        </fieldset>
+
+        <p className="conversion-line">
+          {renderBudgetConversionText(
+            form.budget,
+            currencyContext,
+            budgetConversion
+          )}
+        </p>
+        <p className="trip-length">
+          Trip length:{" "}
+          {tripDuration > 0 ? `${tripDuration} days` : "Select valid dates"}
+        </p>
 
         {error ? <p className="error-text">{error}</p> : null}
 
         <div className="form-actions">
-          <button type="button" className="ghost-btn" onClick={onBack}>
+          <button
+            type="button"
+            className="ghost-btn"
+            onClick={onBack}
+            disabled={isLoading}
+          >
             Back
           </button>
           <button type="submit" className="cta-btn" disabled={isLoading}>
@@ -339,7 +501,13 @@ function FormScreen({ form, tripDuration, error, isLoading, currencyContext, bud
   );
 }
 
-function ResultsScreen({ form, results, onStartOver, onEdit, planningBudgetUsd }) {
+function ResultsScreen({
+  form,
+  results,
+  onStartOver,
+  onEdit,
+  planningBudgetUsd,
+}) {
   const originCurrencyCode = form.originCurrency?.currencyCode || "USD";
 
   return (
@@ -347,8 +515,10 @@ function ResultsScreen({ form, results, onStartOver, onEdit, planningBudgetUsd }
       <div className="results-header">
         <h2>Your trip options</h2>
         <p>
-          {form.travellers} traveller(s) • {formatDate(form.startDate)} to {formatDate(form.endDate)} • Budget {" "}
-          {formatCurrency(form.budget, originCurrencyCode)} (~{formatCurrency(planningBudgetUsd, "USD")})
+          {form.travellers} traveller(s) • {formatDate(form.startDate)} to{" "}
+          {formatDate(form.endDate)} • Budget{" "}
+          {formatCurrency(form.budget, originCurrencyCode)} (~
+          {formatCurrency(planningBudgetUsd, "USD")})
         </p>
       </div>
 
@@ -359,8 +529,16 @@ function ResultsScreen({ form, results, onStartOver, onEdit, planningBudgetUsd }
               <h3>
                 {option.city}, {option.country}
               </h3>
-              <span className={option.totalCost <= planningBudgetUsd ? "budget-pill in" : "budget-pill out"}>
-                {option.totalCost <= planningBudgetUsd ? "Within budget" : "Over budget"}
+              <span
+                className={
+                  option.totalCost <= planningBudgetUsd
+                    ? "budget-pill in"
+                    : "budget-pill out"
+                }
+              >
+                {option.totalCost <= planningBudgetUsd
+                  ? "Within budget"
+                  : "Over budget"}
               </span>
             </div>
 
@@ -375,39 +553,67 @@ function ResultsScreen({ form, results, onStartOver, onEdit, planningBudgetUsd }
                 <h4>Flight</h4>
                 <p>{option.flight.airline}</p>
                 <p>
-                  {option.flight.departureAirport} → {option.flight.arrivalAirport}
+                  {option.flight.departureAirport} →{" "}
+                  {option.flight.arrivalAirport}
                 </p>
                 <p>{option.flight.stops}</p>
-                <p>{formatCurrency(option.flight.priceUsd, "USD")} per traveller</p>
-                <a className="mini-cta" href={option.flight.bookingUrl} target="_blank" rel="noreferrer noopener">
+                <p>
+                  {formatCurrency(option.flight.priceUsd, "USD")} per traveller
+                </p>
+                <a
+                  className="mini-cta"
+                  href={option.flight.bookingUrl}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
                   book
                 </a>
               </div>
               <div>
                 <h4>Hotel</h4>
                 <p>{option.hotel.name}</p>
-                <p>{option.hotel.stars > 0 ? `${option.hotel.stars}★` : "N/A"}</p>
-                <p>{formatCurrency(option.hotel.nightlyRateUsd, "USD")} per night</p>
-                <p>{formatCurrency(option.hotel.totalEstimateUsd, "USD")} total stay</p>
+                <p>
+                  {option.hotel.stars > 0 ? `${option.hotel.stars}★` : "N/A"}
+                </p>
+                <p>
+                  {formatCurrency(option.hotel.nightlyRateUsd, "USD")} per night
+                </p>
+                <p>
+                  {formatCurrency(option.hotel.totalEstimateUsd, "USD")} total
+                  stay
+                </p>
                 {option.hotel.isBookable ? (
-                  <a className="mini-cta" href={option.hotel.bookingUrl} target="_blank" rel="noreferrer noopener">
+                  <a
+                    className="mini-cta"
+                    href={option.hotel.bookingUrl}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                  >
                     book
                   </a>
                 ) : (
-                  <button className="mini-cta disabled" type="button" disabled title="Live hotel booking unavailable">
+                  <button
+                    className="mini-cta disabled"
+                    type="button"
+                    disabled
+                    title="Live hotel booking unavailable"
+                  >
                     book
                   </button>
                 )}
               </div>
             </div>
 
-            <p className="total">Estimated total: {formatCurrency(option.totalCost, "USD")}</p>
+            <p className="total">
+              Estimated total: {formatCurrency(option.totalCost, "USD")}
+            </p>
           </article>
         ))}
       </div>
 
       <p className="subtle-note">
-        Flight/hotel options are AI suggestions for prototyping and may not represent live inventory or final pricing.
+        Flight/hotel options are AI suggestions for prototyping and may not
+        represent live inventory or final pricing.
       </p>
 
       <div className="form-actions">
@@ -436,7 +642,10 @@ function renderBudgetConversionText(amount, currencyContext, conversion) {
   }
 
   if (conversion.status === "loading") {
-    return `Converting ${formatCurrency(budgetAmount, fromCode)} from ${fromCode} to ${toCode}...`;
+    return `Converting ${formatCurrency(
+      budgetAmount,
+      fromCode
+    )} from ${fromCode} to ${toCode}...`;
   }
 
   if (conversion.status === "ok") {
@@ -462,7 +671,9 @@ function renderWeather(weather) {
     return "Weather available, but temperature details are incomplete.";
   }
 
-  return `${weather.description}, ${Math.round(weather.tempC)}°C (feels like ${Math.round(weather.feelsLikeC)}°C)`;
+  return `${weather.description}, ${Math.round(
+    weather.tempC
+  )}°C (feels like ${Math.round(weather.feelsLikeC)}°C)`;
 }
 
 function getTripDuration(startDate, endDate) {
@@ -472,7 +683,11 @@ function getTripDuration(startDate, endDate) {
 
   const start = new Date(startDate);
   const end = new Date(endDate);
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || start > end) {
+  if (
+    Number.isNaN(start.getTime()) ||
+    Number.isNaN(end.getTime()) ||
+    start > end
+  ) {
     return 0;
   }
 
@@ -519,20 +734,29 @@ function sanitizeTripOptions(options, form) {
   const destinationLabel = formatDestinationLabel(form.to);
   const destinationDetails = getLocationDetails(form.to);
   const destinationCountry =
-    destinationDetails.countryName && destinationDetails.countryName !== "Unknown"
+    destinationDetails.countryName &&
+    destinationDetails.countryName !== "Unknown"
       ? destinationDetails.countryName
       : "Destination";
   const weatherQuery = buildWeatherQuery(form.to);
 
   return options.slice(0, 4).map((item) => {
-    const flightPrice = safeNumber(item.flight?.priceUsd, 250 + Math.floor(budgetUsd / 6));
+    const flightPrice = safeNumber(
+      item.flight?.priceUsd,
+      250 + Math.floor(budgetUsd / 6)
+    );
     const hotelNightly = safeNumber(item.hotel?.nightlyRateUsd, 120);
-    const hotelTotal = safeNumber(item.hotel?.totalEstimateUsd, hotelNightly * nights);
+    const hotelTotal = safeNumber(
+      item.hotel?.totalEstimateUsd,
+      hotelNightly * nights
+    );
 
     const fallbackFlightUrl = `https://www.google.com/travel/flights?q=${encodeURIComponent(
       `${form.from} to ${destinationLabel}`
     )}`;
-    const fallbackHotelUrl = `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(destinationLabel)}`;
+    const fallbackHotelUrl = `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(
+      destinationLabel
+    )}`;
 
     const totalCost = Math.round(hotelTotal + flightPrice * form.travellers);
 
@@ -540,7 +764,9 @@ function sanitizeTripOptions(options, form) {
       city: destinationLabel,
       country: destinationCountry,
       weatherQuery,
-      whyVisit: item.whyVisit || "A balanced option with sightseeing, food, and good overall value.",
+      whyVisit:
+        item.whyVisit ||
+        "A balanced option with sightseeing, food, and good overall value.",
       flight: {
         airline: item.flight?.airline || "Major carrier",
         departureAirport: item.flight?.departureAirport || form.from,
@@ -558,7 +784,10 @@ function sanitizeTripOptions(options, form) {
         isBookable:
           typeof item.hotel?.isBookable === "boolean"
             ? item.hotel.isBookable
-            : Math.round(hotelTotal) > 0 && !String(item.hotel?.name || "").toLowerCase().includes("unavailable"),
+            : Math.round(hotelTotal) > 0 &&
+              !String(item.hotel?.name || "")
+                .toLowerCase()
+                .includes("unavailable"),
       },
       totalCost,
     };
@@ -687,9 +916,11 @@ async function convertCurrency(amount, fromCurrency, toCurrency) {
     return { convertedAmount: numericAmount, rate: 1 };
   }
 
-  const endpoint = `/api/fx?amount=${encodeURIComponent(numericAmount)}&from=${encodeURIComponent(
-    fromCurrency
-  )}&to=${encodeURIComponent(toCurrency)}`;
+  const endpoint = `/api/fx?amount=${encodeURIComponent(
+    numericAmount
+  )}&from=${encodeURIComponent(fromCurrency)}&to=${encodeURIComponent(
+    toCurrency
+  )}`;
 
   try {
     const data = await fetchJson(endpoint);
@@ -705,29 +936,43 @@ async function convertCurrency(amount, fromCurrency, toCurrency) {
   } catch (proxyError) {
     try {
       const frankfurterData = await fetchJson(
-        `https://api.frankfurter.app/latest?amount=${encodeURIComponent(numericAmount)}&from=${encodeURIComponent(
-          fromCurrency
-        )}&to=${encodeURIComponent(toCurrency)}`
+        `https://api.frankfurter.app/latest?amount=${encodeURIComponent(
+          numericAmount
+        )}&from=${encodeURIComponent(fromCurrency)}&to=${encodeURIComponent(
+          toCurrency
+        )}`
       );
       const frankfurterAmount = Number(frankfurterData?.rates?.[toCurrency]);
       if (Number.isFinite(frankfurterAmount)) {
-        return { convertedAmount: frankfurterAmount, rate: frankfurterAmount / numericAmount };
+        return {
+          convertedAmount: frankfurterAmount,
+          rate: frankfurterAmount / numericAmount,
+        };
       }
     } catch (frankfurterError) {
       // Continue to next fallback.
     }
 
     try {
-      const openErData = await fetchJson(`https://open.er-api.com/v6/latest/${encodeURIComponent(fromCurrency)}`);
+      const openErData = await fetchJson(
+        `https://open.er-api.com/v6/latest/${encodeURIComponent(fromCurrency)}`
+      );
       const openErRate = Number(openErData?.rates?.[toCurrency]);
       if (Number.isFinite(openErRate)) {
-        return { convertedAmount: numericAmount * openErRate, rate: openErRate };
+        return {
+          convertedAmount: numericAmount * openErRate,
+          rate: openErRate,
+        };
       }
     } catch (openErError) {
       // Continue to static fallback.
     }
 
-    const staticFallback = fallbackCurrencyConversion(numericAmount, fromCurrency, toCurrency);
+    const staticFallback = fallbackCurrencyConversion(
+      numericAmount,
+      fromCurrency,
+      toCurrency
+    );
     if (!staticFallback) {
       throw proxyError;
     }
@@ -786,8 +1031,8 @@ async function fetchJson(url, init) {
       typeof rawDetail === "string"
         ? rawDetail
         : rawDetail && typeof rawDetail === "object"
-          ? JSON.stringify(rawDetail)
-          : "";
+        ? JSON.stringify(rawDetail)
+        : "";
     const message = [serverError, serverDetail].filter(Boolean).join(" - ");
     throw new Error(message || `HTTP ${response.status} for ${url}`);
   }
